@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quetzal Platform - Servicios</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Estilos específicos para servicios */
+        .services-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .services-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        .search-container {
+            max-width: 700px;
+            margin: 2rem auto 0;
+            position: relative;
+        }
+
+        .search-box {
+            display: flex;
+            background: white;
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1.2rem 1.5rem;
+            border: none;
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        .search-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .filters-section {
+            background: var(--white);
+            padding: 2rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 80px;
+            z-index: 50;
+        }
+
+        .filters-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--gray-light);
+            color: var(--text-dark);
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .sort-options {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .sort-select {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            border: 1px solid var(--primary-light);
+            background: white;
+            font-weight: 500;
+        }
+
+        .services-content {
+            padding: 3rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+        }
+
+        .section-title p {
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .service-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 1px solid var(--primary-light);
+            position: relative;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .service-card.hidden {
+            display: none;
+        }
+
+        .service-card.filtered-out {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(16,185,129,0.2);
+        }
+
+        .service-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--success);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .service-image {
+            height: 200px;
+            background: linear-gradient(45deg, var(--primary-light), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .service-content {
+            padding: 1.5rem;
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .service-title {
+            margin: 0;
+            color: var(--primary-dark);
+            font-size: 1.3rem;
+        }
+
+        .service-price {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .service-description {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .service-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--primary-light);
+        }
+
+        .service-rating {
+            color: var(--warning);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .service-location {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .service-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-contract {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-contract:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-favorite {
+            background: var(--gray-light);
+            color: var(--text-dark);
+        }
+
+        .btn-favorite:hover {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .category-filters {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            background: var(--gray-light);
+            color: var(--text-dark);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .category-btn.active, .category-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .view-mode {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 1.5rem;
+        }
+
+        .view-btn {
+            background: var(--gray-light);
+            border: none;
+            padding: 0.5rem;
+            margin: 0 0.25rem;
+            border-radius: 5px;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+
+        .view-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .filters-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                justify-content: center;
+            }
+            
+            .sort-options {
+                justify-content: center;
+            }
+            
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-coins"></i>
+                <span>Quetzal Platform</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="servicios.html" class="active">Servicios</a></li>
+                    <li><a href="cartera.html">Cartera</a></li>
+                    <li><a href="chat.html">Mensajes</a></li>
+                    <li><a href="perfil.html">Mi Perfil</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn btn-outline">Iniciar Sesión</a>
+                <a href="register.html" class="btn btn-primary">Registrarse</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="page-content">
+        <div class="services-header">
+            <div class="container">
+                <h1>Encuentra el Servicio Perfecto</h1>
+                <p>Conecta con proveedores verificados y contrata con seguridad usando Quetzales</p>
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" class="search-input" placeholder="Buscar servicios, categorías o proveedores...">
+                        <button class="search-btn">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filters-section">
+            <div class="container">
+                <div class="filters-container">
+                    <div class="filter-group">
+                        <button class="filter-btn active" data-filter="all">Todos</button>
+                        <button class="filter-btn" data-filter="featured">Destacados</button>
+                        <button class="filter-btn" data-filter="recent">Más Recientes</button>
+                        <button class="filter-btn" data-filter="top-rated">Mejor Calificados</button>
+                    </div>
+                    <div class="sort-options">
+                        <select class="sort-select">
+                            <option>Ordenar por: Relevancia</option>
+                            <option>Precio: Menor a Mayor</option>
+                            <option>Precio: Mayor a Menor</option>
+                            <option>Calificación</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="services-content">
+            <div class="container">
+                <div class="category-filters">
+                    <button class="category-btn active" data-category="all">Todos</button>
+                    <button class="category-btn" data-category="design">Diseño</button>
+                    <button class="category-btn" data-category="development">Desarrollo</button>
+                    <button class="category-btn" data-category="marketing">Marketing</button>
+                    <button class="category-btn" data-category="consulting">Consultoría</button>
+                    <button class="category-btn" data-category="video">Video</button>
+                    <button class="category-btn" data-category="audio">Audio</button>
+                </div>
+
+                <div class="section-title">
+                    <h2>Servicios Destacados</h2>
+                    <p>Descubre los servicios más populares y mejor calificados de nuestra plataforma</p>
+                </div>
+
+                <div class="services-grid">
+                    <div class="service-card" data-category="design" data-featured="true" data-rating="4.5" data-date="2024-01-15">
+                        <div class="service-badge">Destacado</div>
+                        <div class="service-image">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <div class="service-content">
+                            <div class="service-header">
+                                <h3 class="service-title">Diseño Web Profesional</h3>
+                                <div class="service-price">50Q</div>
+                            </div>
+                            <p class="service-description">Diseño responsive, moderno y optimizado para conversión. Incluye hosting y dominio por 1 año.</p>
+                            <div class="service-meta">
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                    <span>(24)</span>
+                                </div>
+                                <div class="service-location">
+                                    <i class="fas fa-map-marker-alt"></i> Bogotá
+                                </div>
+                            </div>
+                            <div class="service-actions">
+                                <button class="action-btn btn-contract">
+                                    <i class="fas fa-handshake"></i> Contratar
+                                </button>
+                                <button class="action-btn btn-favorite">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-card" data-category="development" data-featured="true" data-rating="5.0" data-date="2024-01-14">
+                        <div class="service-badge">Nuevo</div>
+                        <div class="service-image">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="service-content">
+                            <div class="service-header">
+                                <h3 class="service-title">Desarrollo App Móvil</h3>
+                                <div class="service-price">120Q</div>
+                            </div>
+                            <p class="service-description">Aplicaciones nativas para iOS y Android. Incluye integración con backend y soporte por 3 meses.</p>
+                            <div class="service-meta">
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span>(18)</span>
+                                </div>
+                                <div class="service-location">
+                                    <i class="fas fa-map-marker-alt"></i> Medellín
+                                </div>
+                            </div>
+                            <div class="service-actions">
+                                <button class="action-btn btn-contract">
+                                    <i class="fas fa-handshake"></i> Contratar
+                                </button>
+                                <button class="action-btn btn-favorite">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-card" data-category="design" data-featured="false" data-rating="5.0" data-date="2024-01-13">
+                        <div class="service-image">
+                            <i class="fas fa-paint-brush"></i>
+                        </div>
+                        <div class="service-content">
+                            <div class="service-header">
+                                <h3 class="service-title">Diseño Gráfico Profesional</h3>
+                                <div class="service-price">35Q</div>
+                            </div>
+                            <p class="service-description">Logotipos, branding y materiales visuales profesionales. Entrega en múltiples formatos.</p>
+                            <div class="service-meta">
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span>(31)</span>
+                                </div>
+                                <div class="service-location">
+                                    <i class="fas fa-map-marker-alt"></i> Cali
+                                </div>
+                            </div>
+                            <div class="service-actions">
+                                <button class="action-btn btn-contract">
+                                    <i class="fas fa-handshake"></i> Contratar
+                                </button>
+                                <button class="action-btn btn-favorite">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-card" data-category="consulting" data-featured="true" data-rating="4.7" data-date="2024-01-12">
+                        <div class="service-badge">Top</div>
+                        <div class="service-image">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="service-content">
+                            <div class="service-header">
+                                <h3 class="service-title">Consultoría Digital</h3>
+                                <div class="service-price">75Q</div>
+                            </div>
+                            <p class="service-description">Estrategia digital y optimización de procesos online. Análisis de mercado y plan de acción.</p>
+                            <div class="service-meta">
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                    <span>(42)</span>
+                                </div>
+                                <div class="service-location">
+                                    <i class="fas fa-map-marker-alt"></i> Barranquilla
+                                </div>
+                            </div>
+                            <div class="service-actions">
+                                <button class="action-btn btn-contract">
+                                    <i class="fas fa-handshake"></i> Contratar
+                                </button>
+                                <button class="action-btn btn-favorite">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-card" data-category="video" data-featured="false" data-rating="5.0" data-date="2024-01-11">
+                        <div class="service-image">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <div class="service-content">
+                            <div class="service-header">
+                                <h3 class="service-title">Edición de Video Profesional</h3>
+                                <div class="service-price">45Q</div>
+                            </div>
+                            <p class="service-description">Contenido audiovisual para redes sociales y marketing. Incluye efectos especiales y música.</p>
+                            <div class="service-meta">
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span>(27)</span>
+                                </div>
+                                <div class="service-location">
+                                    <i class="fas fa-map-marker-alt"></i> Cartagena
+                                </div>
+                            </div>
+                            <div class="service-actions">
+                                <button class="action-btn btn-contract">
+                                    <i class="fas fa-handshake"></i> Contratar
+                                </button>
+                                <button class="action-btn btn-favorite">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-card" data-category="marketing" data-featured="false" data-rating="4.5" data-date="2024-01-10">
+                        <div class="service-image">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="service-content">
+                            <div class="service-header">
+                                <h3 class="service-title">SEO y Posicionamiento</h3>
+                                <div class="service-price">60Q</div>
+                            </div>
+                            <p class="service-description">Optimización para motores de búsqueda y estrategia de visibilidad online. Reportes mensuales.</p>
+                            <div class="service-meta">
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                    <span>(35)</span>
+                                </div>
+                                <div class="service-location">
+                                    <i class="fas fa-map-marker-alt"></i> Bucaramanga
+                                </div>
+                            </div>
+                            <div class="service-actions">
+                                <button class="action-btn btn-contract">
+                                    <i class="fas fa-handshake"></i> Contratar
+                                </button>
+                                <button class="action-btn btn-favorite">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-card" data-category="audio" data-featured="false" data-rating="5.0" data-date="2024-01-09">
+                        <div class="service-image">
+                            <i class="fas fa-music"></i>
+                        </div>
+                        <div class="service-content">
+                            <div class="service-header">
+                                <h3 class="service-title">Producción Musical</h3>
+                                <div class="service-price">80Q</div>
+                            </div>
+                            <p class="service-description">Composición, grabación y producción de música profesional para proyectos audiovisuales.</p>
+                            <div class="service-meta">
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span>(19)</span>
+                                </div>
+                                <div class="service-location">
+                                    <i class="fas fa-map-marker-alt"></i> Medellín
+                                </div>
+                            </div>
+                            <div class="service-actions">
+                                <button class="action-btn btn-contract">
+                                    <i class="fas fa-handshake"></i> Contratar
+                                </button>
+                                <button class="action-btn btn-favorite">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-card" data-category="development" data-featured="false" data-rating="4.5" data-date="2024-01-08">
+                        <div class="service-image">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div class="service-content">
+                            <div class="service-header">
+                                <h3 class="service-title">Desarrollo Backend</h3>
+                                <div class="service-price">90Q</div>
+                            </div>
+                            <p class="service-description">Soluciones backend escalables con Node.js, Python o Java. API REST y bases de datos.</p>
+                            <div class="service-meta">
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                    <span>(22)</span>
+                                </div>
+                                <div class="service-location">
+                                    <i class="fas fa-map-marker-alt"></i> Bogotá
+                                </div>
+                            </div>
+                            <div class="service-actions">
+                                <button class="action-btn btn-contract">
+                                    <i class="fas fa-handshake"></i> Contratar
+                                </button>
+                                <button class="action-btn btn-favorite">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>Quetzal Platform</h3>
+                    <p>La nueva economía de servicios con moneda virtual y garantía integrada.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Enlaces Rápidos</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="servicios.html">Servicios</a></li>
+                        <li><a href="cartera.html">Cartera</a></li>
+                        <li><a href="perfil.html">Mi Perfil</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Ayuda</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Preguntas Frecuentes</a></li>
+                        <li><a href="#">Términos y Condiciones</a></li>
+                        <li><a href="#">Política de Privacidad</a></li>
+                        <li><a href="#">Soporte</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contacto</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-envelope"></i> info@quetzalplatform.com</a></li>
+                        <li><a href="#"><i class="fas fa-phone"></i> +57 123 456 7890</a></li>
+                        <li><a href="#"><i class="fab fa-whatsapp"></i> WhatsApp</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2024 Quetzal Platform. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Funcionalidad de filtros por categoría y tipo
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const filter = this.getAttribute('data-filter');
+                
+                // Actualizar botones activos
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Filtrar servicios
+                filterServices(filter);
+            });
+        });
+
+        // Funcionalidad de categorías
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const category = this.getAttribute('data-category');
+                
+                // Actualizar botones activos
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Filtrar servicios
+                filterServicesByCategory(category);
+            });
+        });
+
+        // Función para filtrar servicios por tipo
+        function filterServices(filter) {
+            const services = document.querySelectorAll('.service-card');
+            
+            services.forEach(service => {
+                const isFeatured = service.getAttribute('data-featured') === 'true';
+                const rating = parseFloat(service.getAttribute('data-rating'));
+                const date = service.getAttribute('data-date');
+                
+                let showService = false;
+                
+                switch(filter) {
+                    case 'all':
+                        showService = true;
+                        break;
+                    case 'featured':
+                        showService = isFeatured;
+                        break;
+                    case 'recent':
+                        // Mostrar servicios más recientes (más cercanos a la fecha actual)
+                        showService = true; // Para simplificar, mostramos todos como recientes
+                        break;
+                    case 'top-rated':
+                        showService = rating >= 4.5;
+                        break;
+                }
+                
+                if (showService) {
+                    service.classList.remove('filtered-out');
+                    setTimeout(() => {
+                        service.style.display = 'block';
+                    }, 300);
+                } else {
+                    service.classList.add('filtered-out');
+                    setTimeout(() => {
+                        if (service.classList.contains('filtered-out')) {
+                            service.style.display = 'none';
+                        }
+                    }, 300);
+                }
+            });
+        }
+
+        // Función para filtrar servicios por categoría
+        function filterServicesByCategory(category) {
+            const services = document.querySelectorAll('.service-card');
+            
+            services.forEach(service => {
+                const serviceCategory = service.getAttribute('data-category');
+                
+                if (category === 'all' || serviceCategory === category) {
+                    service.classList.remove('filtered-out');
+                    setTimeout(() => {
+                        service.style.display = 'block';
+                    }, 300);
+                } else {
+                    service.classList.add('filtered-out');
+                    setTimeout(() => {
+                        if (service.classList.contains('filtered-out')) {
+                            service.style.display = 'none';
+                        }
+                    }, 300);
+                }
+            });
+        }
+
+        // Funcionalidad de favoritos
+        document.querySelectorAll('.btn-favorite').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                if (icon.classList.contains('fa-heart')) {
+                    icon.classList.remove('fa-heart');
+                    icon.classList.add('fa-heart-broken');
+                    this.style.background = 'var(--danger)';
+                    this.style.color = 'white';
+                } else {
+                    icon.classList.remove('fa-heart-broken');
+                    icon.classList.add('fa-heart');
+                    this.style.background = 'var(--gray-light)';
+                    this.style.color = 'var(--text-dark)';
+                }
+            });
+        });
+
+        // Animaciones de entrada
+        function handleScrollAnimations() {
+            const elements = document.querySelectorAll('.service-card');
+            elements.forEach((el, index) => {
+                const rect = el.getBoundingClientRect();
+                const windowHeight = window.innerHeight;
+                
+                if (rect.top < windowHeight * 0.8) {
+                    setTimeout(() => {
+                        el.style.opacity = '1';
+                        el.style.transform = 'translateY(0)';
+                    }, index * 100);
+                }
+            });
+        }
+
+        // Initialize animations
+        document.querySelectorAll('.service-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease';
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            handleScrollAnimations();
+        });
+
+        window.addEventListener('scroll', handleScrollAnimations);
+
+        // Funcionalidad de búsqueda
+        const searchInput = document.querySelector('.search-input');
+        const searchBtn = document.querySelector('.search-btn');
+        
+        searchBtn.addEventListener('click', function() {
+            const query = searchInput.value.trim();
+            if (query) {
+                alert(`Buscando servicios relacionados con: "${query}"`);
+            }
+        });
+
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchBtn.click();
+            }
+        });
+
+        // Ordenamiento
+        const sortSelect = document.querySelector('.sort-select');
+        sortSelect.addEventListener('change', function() {
+            const sortBy = this.value;
+            // Aquí iría la lógica de ordenamiento
+            console.log('Ordenando por:', sortBy);
+        });
+    </script>
+</body>
+</html>

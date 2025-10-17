@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quetzal Platform - Mi Perfil</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Estilos específicos para perfil */
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 5px solid white;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(45deg, var(--primary-light), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .profile-tabs {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            background: var(--gray-light);
+            color: var(--text-dark);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .services-grid {
+            margin-top: 2rem;
+        }
+
+        .service-card {
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(16,185,129,0.2);
+        }
+
+        .verified-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: var(--success);
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .profile-content {
+            padding: 3rem 0;
+        }
+
+        .about-section, .services-section, .reviews-section {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: none;
+        }
+
+        .about-section.active, .services-section.active, .reviews-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .skill-tag {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .review-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .review-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-dark);
+        }
+
+        .review-rating {
+            color: var(--warning);
+            margin: 0.5rem 0;
+        }
+
+        .edit-profile-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .edit-profile-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* History section */
+        .history-section {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: none;
+        }
+
+        .history-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .history-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--primary-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-date {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-coins"></i>
+                <span>Quetzal Platform</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="servicios.html">Servicios</a></li>
+                    <li><a href="cartera.html">Cartera</a></li>
+                    <li><a href="chat.html">Mensajes</a></li>
+                    <li><a href="perfil.html" class="active">Mi Perfil</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn btn-outline">Iniciar Sesión</a>
+                <a href="register.html" class="btn btn-primary">Registrarse</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="page-content">
+        <div class="profile-header">
+            <div class="container">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                    <div class="verified-badge">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                <h1>Pepito Pérez</h1>
+                <p>Diseñador Web Profesional & Desarrollador Frontend</p>
+                <div class="profile-stats">
+                    <div class="stat-box">
+                        <div class="stat-value">4.7</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">84</div>
+                        <div class="stat-label">Servicios</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">98%</div>
+                        <div class="stat-label">Satisfacción</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-content">
+            <div class="container">
+                <div class="profile-tabs">
+                    <button class="tab-btn active" data-target="about">Mi Perfil</button>
+                    <button class="tab-btn" data-target="services">Mis Servicios</button>
+                    <button class="tab-btn" data-target="reviews">Calificaciones</button>
+                    <button class="tab-btn" data-target="history">Historial</button>
+                </div>
+
+                <!-- Sección de Perfil -->
+                <div id="about" class="about-section active">
+                    <h3>Sobre Mí</h3>
+                    <p>Especializado en diseño web responsive y UX/UI con más de 5 años de experiencia. Me apasiona crear interfaces intuitivas y experiencias de usuario excepcionales. Trabajo con tecnologías modernas como React, Vue.js y frameworks CSS.</p>
+                    
+                    <h4 style="margin-top: 1.5rem;">Habilidades</h4>
+                    <div class="skills-grid">
+                        <div class="skill-tag">HTML5</div>
+                        <div class="skill-tag">CSS3</div>
+                        <div class="skill-tag">JavaScript</div>
+                        <div class="skill-tag">React</div>
+                        <div class="skill-tag">Vue.js</div>
+                        <div class="skill-tag">UI/UX</div>
+                        <div class="skill-tag">Responsive</div>
+                        <div class="skill-tag">Figma</div>
+                    </div>
+                    
+                    <div style="margin-top: 1.5rem;">
+                        <button class="edit-profile-btn">
+                            <i class="fas fa-edit"></i> Editar Perfil
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sección de Servicios -->
+                <div id="services" class="services-section">
+                    <h3>Mis Servicios</h3>
+                    <div class="services-grid">
+                        <div class="service-card">
+                            <div class="service-image">
+                                <i class="fas fa-laptop-code"></i>
+                            </div>
+                            <div class="service-content">
+                                <h3>Diseño Web Profesional</h3>
+                                <p>Diseño responsive, moderno y optimizado para conversión</p>
+                                <div class="service-price">50Q</div>
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                    <span>(24)</span>
+                                </div>
+                                <button class="btn btn-outline" style="width: 100%; margin-top: 1rem; border-color: var(--primary); color: var(--primary);">Editar</button>
+                            </div>
+                        </div>
+                        
+                        <div class="service-card">
+                            <div class="service-image">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="service-content">
+                                <h3>Diseño App Móvil</h3>
+                                <p>Interfaces intuitivas para aplicaciones móviles</p>
+                                <div class="service-price">75Q</div>
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span>(18)</span>
+                                </div>
+                                <button class="btn btn-outline" style="width: 100%; margin-top: 1rem; border-color: var(--primary); color: var(--primary);">Editar</button>
+                            </div>
+                        </div>
+                        
+                        <div class="service-card">
+                            <div class="service-image">
+                                <i class="fas fa-paint-brush"></i>
+                            </div>
+                            <div class="service-content">
+                                <h3>Diseño Gráfico</h3>
+                                <p>Logotipos, branding y materiales visuales profesionales</p>
+                                <div class="service-price">35Q</div>
+                                <div class="service-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span>(31)</span>
+                                </div>
+                                <button class="btn btn-outline" style="width: 100%; margin-top: 1rem; border-color: var(--primary); color: var(--primary);">Editar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección de Calificaciones -->
+                <div id="reviews" class="reviews-section">
+                    <h3>Calificaciones Recientes</h3>
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">M</div>
+                            <div>
+                                <strong>María González</strong>
+                                <div class="review-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <p>Excelente trabajo, muy profesional y cumplió con los tiempos acordados. Totalmente recomendado!</p>
+                    </div>
+                    
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">C</div>
+                            <div>
+                                <strong>Carlos Rodríguez</strong>
+                                <div class="review-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <p>Muy buen profesional, el diseño web quedó perfecto. Gran atención al cliente y calidad del trabajo.</p>
+                    </div>
+                    
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-avatar">A</div>
+                            <div>
+                                <strong>Andrea López</strong>
+                                <div class="review-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <p>Trabajo impecable, muy detallista y profesional. Superó mis expectativas. Definitivamente lo contrataré de nuevo.</p>
+                    </div>
+                </div>
+
+                <!-- Sección de Historial -->
+                <div id="history" class="history-section">
+                    <h3>Historial de Servicios</h3>
+                    <div class="history-item">
+                        <div>
+                            <strong>Diseño Web Profesional</strong>
+                            <div style="font-size: 0.9rem; color: var(--text-light);">Cliente: Empresa ABC</div>
+                        </div>
+                        <div class="history-date">2024-01-15</div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div>
+                            <strong>Rediseño App Móvil</strong>
+                            <div style="font-size: 0.9rem; color: var(--text-light);">Cliente: Startup XYZ</div>
+                        </div>
+                        <div class="history-date">2024-01-10</div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div>
+                            <strong>Branding Completo</strong>
+                            <div style="font-size: 0.9rem; color: var(--text-light);">Cliente: Consultora 123</div>
+                        </div>
+                        <div class="history-date">2024-01-05</div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div>
+                            <strong>UI/UX E-commerce</strong>
+                            <div style="font-size: 0.9rem; color: var(--text-light);">Cliente: Tienda Online</div>
+                        </div>
+                        <div class="history-date">2023-12-28</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>Quetzal Platform</h3>
+                    <p>La nueva economía de servicios con moneda virtual y garantía integrada.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Enlaces Rápidos</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="servicios.html">Servicios</a></li>
+                        <li><a href="cartera.html">Cartera</a></li>
+                        <li><a href="perfil.html">Mi Perfil</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Ayuda</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Preguntas Frecuentes</a></li>
+                        <li><a href="#">Términos y Condiciones</a></li>
+                        <li><a href="#">Política de Privacidad</a></li>
+                        <li><a href="#">Soporte</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contacto</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-envelope"></i> info@quetzalplatform.com</a></li>
+                        <li><a href="#"><i class="fas fa-phone"></i> +57 123 456 7890</a></li>
+                        <li><a href="#"><i class="fab fa-whatsapp"></i> WhatsApp</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2024 Quetzal Platform. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Tab functionality
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const target = this.getAttribute('data-target');
+                
+                // Remove active class from all tabs and sections
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.about-section, .services-section, .reviews-section, .history-section').forEach(s => s.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Show target section
+                document.getElementById(target).classList.add('active');
+            });
+        });
+
+        // Scroll animations
+        function handleScrollAnimations() {
+            const elements = document.querySelectorAll('.service-card, .review-card, .about-section, .services-section, .reviews-section, .history-section');
+            elements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const windowHeight = window.innerHeight;
+                
+                if (rect.top < windowHeight * 0.8) {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }
+            });
+        }
+
+        // Initialize animations
+        document.querySelectorAll('.service-card, .review-card, .about-section, .services-section, .reviews-section, .history-section').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease';
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            handleScrollAnimations();
+        });
+
+        window.addEventListener('scroll', handleScrollAnimations);
+    </script>
+</body>
+</html>

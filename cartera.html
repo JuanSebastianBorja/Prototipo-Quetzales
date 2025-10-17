@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quetzal Platform - Cartera Virtual</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Estilos específicos para cartera */
+        .wallet-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallet-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        .balance-container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .balance-amount {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 800;
+            margin: 1rem 0;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            background: linear-gradient(to right, #ffffff, #e0f7fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .balance-label {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .balance-usd {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        .wallet-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .wallet-btn {
+            background: white;
+            color: var(--primary-dark);
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .wallet-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .wallet-btn:active {
+            transform: translateY(0);
+        }
+
+        .wallet-content {
+            padding: 3rem 0;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(16,185,129,0.15);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .transactions-section {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+        }
+
+        .view-all {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--primary-light);
+            transition: all 0.3s;
+        }
+
+        .transaction-item:hover {
+            background: var(--gray-light);
+            border-radius: 8px;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-dark);
+        }
+
+        .transaction-details h4 {
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .transaction-details p {
+            margin: 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .amount-positive {
+            color: var(--success);
+        }
+
+        .amount-negative {
+            color: var(--danger);
+        }
+
+        .chart-container {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .chart-placeholder {
+            height: 200px;
+            background: linear-gradient(45deg, var(--primary-light), var(--primary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .security-section {
+            background: linear-gradient(135deg, var(--primary-light), var(--white));
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .security-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .security-feature {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .security-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .security-feature h4 {
+            margin-bottom: 0.5rem;
+            color: var(--primary-dark);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .wallet-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .wallet-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        /* Animaciones para números */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-coins"></i>
+                <span>Quetzal Platform</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="servicios.html">Servicios</a></li>
+                    <li><a href="cartera.html" class="active">Cartera</a></li>
+                    <li><a href="chat.html">Mensajes</a></li>
+                    <li><a href="perfil.html">Mi Perfil</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn btn-outline">Iniciar Sesión</a>
+                <a href="register.html" class="btn btn-primary">Registrarse</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="page-content">
+        <div class="wallet-header">
+            <div class="container balance-container">
+                <div class="balance-label">Tu Balance Actual</div>
+                <div class="balance-amount pulse">1,247Q</div>
+                <div class="balance-usd">Equivalentes a $12,470,000 COP</div>
+                <div class="wallet-actions">
+                    <button class="wallet-btn">
+                        <i class="fas fa-plus"></i> Comprar Quetzales
+                    </button>
+                    <button class="wallet-btn">
+                        <i class="fas fa-exchange-alt"></i> Transferir
+                    </button>
+                    <button class="wallet-btn">
+                        <i class="fas fa-download"></i> Retirar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="wallet-content">
+            <div class="container">
+                <div class="quick-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-arrow-up stat-icon" style="font-size: 2rem; color: var(--success);"></i>
+                        <div class="stat-value" data-value="+247">+247Q</div>
+                        <div class="stat-label">Ingresos este mes</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-arrow-down stat-icon" style="font-size: 2rem; color: var(--danger);"></i>
+                        <div class="stat-value" data-value="-180">-180Q</div>
+                        <div class="stat-label">Gastos este mes</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-exchange-alt stat-icon" style="font-size: 2rem; color: var(--primary);"></i>
+                        <div class="stat-value" data-value="23">23</div>
+                        <div class="stat-label">Transacciones</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-user-friends stat-icon" style="font-size: 2rem; color: var(--warning);"></i>
+                        <div class="stat-value" data-value="12">12</div>
+                        <div class="stat-label">Transferencias</div>
+                    </div>
+                </div>
+
+                <div class="transactions-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Transacciones Recientes</h3>
+                        <a href="#" class="view-all">Ver todas</a>
+                    </div>
+                    <div class="transaction-list">
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-laptop-code"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <h4>Diseño Web Profesional</h4>
+                                    <p>Cliente: Empresa ABC • 2024-01-15</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount amount-positive">+120Q</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <h4>Compra de Quetzales</h4>
+                                    <p>Tarjeta • 2024-01-12</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount amount-negative">-500Q</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <h4>Transferencia a María G.</h4>
+                                    <p>Usuario • 2024-01-10</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount amount-negative">-80Q</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <h4>Consultoría Digital</h4>
+                                    <p>Cliente: Startup XYZ • 2024-01-08</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount amount-positive">+150Q</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-mobile-alt"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <h4>Desarrollo App Móvil</h4>
+                                    <p>Cliente: Tienda Online • 2024-01-05</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount amount-positive">+200Q</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="security-section">
+                    <h3 style="text-align: center; margin-bottom: 2rem; color: var(--primary-dark);">
+                        Seguridad de tu Cartera
+                    </h3>
+                    <div class="security-features">
+                        <div class="security-feature">
+                            <div class="security-icon">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <h4>Sistema Escrow</h4>
+                            <p>Tu dinero está protegido hasta que el servicio se completa</p>
+                        </div>
+                        <div class="security-feature">
+                            <div class="security-icon">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <h4>Cifrado Avanzado</h4>
+                            <p>Todas las transacciones están completamente seguras</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>Quetzal Platform</h3>
+                    <p>La nueva economía de servicios con moneda virtual y garantía integrada.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Enlaces Rápidos</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Inicio</a></li>
+                        <li><a href="servicios.html">Servicios</a></li>
+                        <li><a href="cartera.html">Cartera</a></li>
+                        <li><a href="perfil.html">Mi Perfil</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Ayuda</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Preguntas Frecuentes</a></li>
+                        <li><a href="#">Términos y Condiciones</a></li>
+                        <li><a href="#">Política de Privacidad</a></li>
+                        <li><a href="#">Soporte</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contacto</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-envelope"></i> info@quetzalplatform.com</a></li>
+                        <li><a href="#"><i class="fas fa-phone"></i> +57 123 456 7890</a></li>
+                        <li><a href="#"><i class="fab fa-whatsapp"></i> WhatsApp</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2024 Quetzal Platform. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Animación de contadores
+        function animateStats() {
+            const statElements = document.querySelectorAll('.stat-value');
+            statElements.forEach(stat => {
+                const dataValue = stat.getAttribute('data-value');
+                const target = parseFloat(dataValue);
+                const suffix = stat.textContent.includes('Q') ? 'Q' : stat.textContent.includes('%') ? '%' : '';
+                
+                let current = 0;
+                const increment = target / 50;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (Math.abs(current) >= Math.abs(target)) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    stat.textContent = Math.floor(current) + suffix;
+                }, 20);
+            });
+        }
+
+        // Inicializar animaciones
+        document.addEventListener('DOMContentLoaded', function() {
+            animateStats();
+            
+            // Agregar efecto hover a botones
+            document.querySelectorAll('.wallet-btn').forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                });
+                
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+
+        // Scroll animations
+        function handleScrollAnimations() {
+            const elements = document.querySelectorAll('.stat-card, .chart-placeholder, .transaction-item, .security-feature');
+            elements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const windowHeight = window.innerHeight;
+                
+                if (rect.top < windowHeight * 0.8) {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }
+            });
+        }
+
+        // Initialize animations
+        document.querySelectorAll('.stat-card, .chart-placeholder, .transaction-item, .security-feature').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease';
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            handleScrollAnimations();
+        });
+
+        window.addEventListener('scroll', handleScrollAnimations);
+    </script>
+</body>
+</html>
